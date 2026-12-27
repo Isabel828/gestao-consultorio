@@ -95,13 +95,15 @@ test("orçamento, pagamento e saldo", () => {
 test("mensagens do WhatsApp", () => {
   const d = base();
   const texto = mensagemOrcamento(d.clinica, d.pacientes[0], d.orcamentos[0], d.procedimentos);
-  assert.ok(texto.startsWith("Olá, Ana! Segue o orçamento da Clínica Modelo:"));
-  assert.ok(texto.includes("Limpeza de pele (x2): R$"));
-  assert.ok(texto.includes("Desconto: R$"));
-  assert.ok(texto.includes("Total: R$\u00a01.500,00"));
-  assert.ok(texto.includes("Válido até 17/11/2026"));
+  assert.equal(texto, [
+    "Olá, Ana!", "", "Segue o seu orçamento da *Clínica Modelo*:", "",
+    "Toxina botulínica: R$ 1.200,00", "Limpeza de pele (2x): R$ 360,00", "",
+    "Desconto: R$ 60,00", "*Total: R$ 1.500,00*", "",
+    "Válido até 17/11/2026.", "Qualquer dúvida, é só responder esta mensagem.",
+  ].join("\n"));
+  assert.ok(!/^[-*•] /m.test(texto));   // Nenhuma linha vira lista recuada no WhatsApp
   assert.ok(mensagemRetorno(d.clinica, d.pacientes[0], PROC[1]).includes("seu retorno (limpeza de pele)"));
-  assert.ok(mensagemLembrete(d.clinica, d.pacientes[0], d.atendimentos[0], PROC[2]).includes("05/11/2026 às 09:30"));
+  assert.ok(mensagemLembrete(d.clinica, d.pacientes[0], d.atendimentos[0], PROC[2]).includes("*05/11/2026 às 09:30*"));
   assert.ok(mensagemCobranca(d.clinica, d.pacientes[0], 300).includes("R$\u00a0300,00"));
 });
 

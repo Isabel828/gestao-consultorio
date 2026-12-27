@@ -148,11 +148,11 @@ node --test testes/
 
 ### Mensagens pelo WhatsApp
 
-O sistema monta a mensagem e abre o WhatsApp com o texto pronto (`https://wa.me/55DDDNUMERO?text=...`); a secretária confere e envia. Pacientes da demonstração têm telefones fictícios: para eles a mensagem só é exibida na tela. Para testar o envio, cadastre um paciente com o seu próprio número.
+O sistema monta a mensagem e abre o WhatsApp com o texto pronto (`https://wa.me/55DDDNUMERO?text=...`); a secretária confere e envia. As mensagens usam a formatação do WhatsApp (`*negrito*` e linhas em branco entre os blocos) e evitam linhas começando com "-", que o aplicativo transforma em lista recuada. Pacientes da demonstração têm telefones fictícios: para eles a mensagem só é exibida na tela. Para testar o envio, cadastre um paciente com o seu próprio número.
 
 | Mensagem | Exemplo |
 |---|---|
-| Orçamento | "Olá, Larissa! Segue o orçamento da Clínica Modelo: Microagulhamento R$ 450,00; Peeling químico R$ 350,00; Total R$ 800,00. Válido até 01/01/2027." |
+| Orçamento | "Olá, Larissa! Segue o seu orçamento da *Clínica Modelo*: Microagulhamento: R$ 450,00 · Peeling químico: R$ 350,00 · *Total: R$ 800,00* · Válido até 01/01/2027." |
 | Lembrete | "Lembrete da Clínica Modelo: seu horário de peeling químico é em 28/12/2026 às 14:00. Por favor, confirme sua presença." |
 | Retorno | "Está na hora do seu retorno (preenchimento labial). Quer que a gente agende um horário para você?" |
 | Cobrança | "Consta um saldo em aberto de R$ 400,00 referente ao seu tratamento. Se preferir, podemos enviar a chave Pix." |
