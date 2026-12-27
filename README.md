@@ -211,6 +211,7 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 
 | Decisão | Motivo |
 |---|---|
+| Visual sóbrio com menu lateral | Telas parecidas com as de sistemas que clínicas já usam: menu agrupado por função (atendimento e gestão), uma cor principal, números alinhados e o indicador mais importante em destaque |
 | Aplicação estática, sem servidor | Demonstração gratuita no GitHub Pages, que qualquer pessoa pode abrir |
 | Regras em `logica.js`, separadas da interface | Testáveis com `node:test` e reaproveitáveis com um backend no futuro |
 | Link `wa.me` em vez de API | Funciona sem conta empresarial e sem custo; a secretária revisa antes de enviar |
