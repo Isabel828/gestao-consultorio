@@ -983,7 +983,7 @@ function renderEstoque(el) {
         const pr = produto(m.produtoId);
         const lote = dados.lotes.find((l) => l.id === m.loteId);
         const detalhe = m.tipo === "SAIDA" ? paciente(m.pacienteId)?.nome : m.motivo || (lote?.fornecedor ? `Fornecedor: ${lote.fornecedor}` : "");
-        return `<tr><td>${formatarData(m.data)}</td><td>${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
+        return `<tr><td class="sem-quebra">${formatarData(m.data)}</td><td class="sem-quebra">${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
           <td>${esc(nomeUsuario(m.usuarioId).split(" ")[0])}</td><td class="numero ${m.quantidade < 0 ? "negativo" : "positivo"}">${m.quantidade > 0 ? "+" : ""}${formatarQuantidade(m.quantidade, pr?.unidade)}</td></tr>`;
       }).join("") || '<tr><td colspan="7" class="vazio">Nenhuma movimentação registrada.</td></tr>'}</tbody></table></section>`;
   $("nova-entrada").onclick = () => janelaEntrada();
