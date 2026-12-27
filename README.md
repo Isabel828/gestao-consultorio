@@ -28,6 +28,7 @@ Sistema para substituir planilhas soltas na rotina de um consultório. A secret�
 - [Modelo de dados](#modelo-de-dados)
 - [Regras de negócio](#regras-de-negócio)
 - [Mensagens pelo WhatsApp](#mensagens-pelo-whatsapp)
+- [Teste real do envio](#teste-real-do-envio)
 - [Decisões de projeto](#decisões-de-projeto)
 - [Testes automatizados](#testes-automatizados)
 - [Limitações e próximos passos](#limitações-e-próximos-passos)
@@ -156,6 +157,23 @@ O sistema mostra a mensagem para a secretária conferir, com as opções de copi
 | Lembrete | "Lembrete da Clínica Modelo: seu horário de peeling químico é em 28/12/2026 às 14:00. Por favor, confirme sua presença." |
 | Retorno | "Está na hora do seu retorno (preenchimento labial). Quer que a gente agende um horário para você?" |
 | Cobrança | "Consta um saldo em aberto de R$ 400,00 referente ao seu tratamento. Se preferir, podemos enviar a chave Pix." |
+
+### Teste real do envio
+
+Paciente cadastrado com um número de celular real, orçamento com três procedimentos criado no sistema e enviado pelo botão "Salvar e enviar no WhatsApp". A mensagem chegou ao celular com os itens, o total e a validade, na formatação prevista.
+
+<table>
+  <tr>
+    <td><img src="docs/orcamento_whatsapp.png" alt="Mensagem de orçamento exibida no sistema antes do envio" width="400"></td>
+    <td><img src="docs/whatsapp_recebido.png" alt="Mensagem de orçamento recebida no WhatsApp do celular" width="400"></td>
+  </tr>
+  <tr>
+    <td align="center">Mensagem conferida no sistema</td>
+    <td align="center">Mensagem recebida no WhatsApp</td>
+  </tr>
+</table>
+
+**Problema encontrado no teste:** na primeira versão, os itens começavam com "-", e o WhatsApp os transformou em lista recuada, deixando a mensagem desalinhada. Os itens passaram a ser linhas simples, com linhas em branco entre os blocos e negrito no nome da clínica e no total; um teste garante que nenhuma linha comece com "-", "*" ou "•".
 
 ### Decisões de projeto
 
