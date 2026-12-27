@@ -1,0 +1,6 @@
+{
+  "name": "gestao-consultorio",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test testes/" }
+}
