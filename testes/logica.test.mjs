@@ -1,4 +1,4 @@
-// Testes das regras do sistema:  node --test testes/
+// Testes das regras do sistema:  node --test testes/logica.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

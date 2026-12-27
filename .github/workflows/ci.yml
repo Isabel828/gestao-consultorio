@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - run: node --test testes/
+      - run: node --test testes/logica.test.mjs

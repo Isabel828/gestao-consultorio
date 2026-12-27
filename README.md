@@ -93,7 +93,7 @@ python -m http.server 8000 --bind 127.0.0.1
 Abra `http://127.0.0.1:8000` e entre como secretária ou gestora. Os testes rodam com Node.js 20 ou superior:
 
 ```
-node --test testes/
+node --test testes/logica.test.mjs
 ```
 
 ### Funcionalidades
@@ -192,7 +192,7 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 
 | Conjunto | Comando | Resultado |
 |---|---|---|
-| Regras de negócio | `node --test testes/` | 11 testes, 11 aprovados |
+| Regras de negócio | `node --test testes/logica.test.mjs` | 11 testes, 11 aprovados |
 
 Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, a exportação em CSV e a coerência dos dados de demonstração.
 
