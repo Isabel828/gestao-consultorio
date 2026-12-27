@@ -29,6 +29,14 @@
       <form id="form-login" class="form-login" autocomplete="on">
         <label>E-mail <input id="login-email" type="email" autocomplete="username" required></label>
         <label>Senha <input id="login-senha" type="password" autocomplete="current-password" required></label>
+        <div class="verificacao" hidden id="verif-login">
+          <span class="rotulo-verificacao">Verificação de segurança</span>
+          <div class="verificacao-linha">
+            <canvas width="170" height="50" role="img" aria-label="Imagem com 5 caracteres para digitar"></canvas>
+            <button type="button" class="pequeno" data-trocar="login" title="Gerar outra imagem">Trocar</button>
+          </div>
+          <label>Digite os caracteres da imagem <input class="verif-resposta" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
         <p class="erro" id="login-erro"></p>
         <button type="submit" class="primario" id="login-entrar">Entrar</button>
       </form>
@@ -54,6 +62,14 @@
           <label>Repita a senha <input id="criar-confirmacao" type="password" autocomplete="new-password" required></label>
         </div>
         <p class="nota">Pelo menos 8 caracteres, com letras e números.</p>
+        <div class="verificacao" id="verif-criar">
+          <span class="rotulo-verificacao">Verificação de segurança</span>
+          <div class="verificacao-linha">
+            <canvas width="170" height="50" role="img" aria-label="Imagem com 5 caracteres para digitar"></canvas>
+            <button type="button" class="pequeno" data-trocar="criar" title="Gerar outra imagem">Trocar</button>
+          </div>
+          <label>Digite os caracteres da imagem <input class="verif-resposta" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
         <p class="erro" id="criar-erro"></p>
         <button type="submit" class="primario" id="criar-botao">Criar conta</button>
       </form>
@@ -72,6 +88,14 @@
           <label>Repita a senha <input id="convite-confirmacao" type="password" autocomplete="new-password" required></label>
         </div>
         <p class="nota" id="dica-convite"></p>
+        <div class="verificacao" id="verif-convite">
+          <span class="rotulo-verificacao">Verificação de segurança</span>
+          <div class="verificacao-linha">
+            <canvas width="170" height="50" role="img" aria-label="Imagem com 5 caracteres para digitar"></canvas>
+            <button type="button" class="pequeno" data-trocar="convite" title="Gerar outra imagem">Trocar</button>
+          </div>
+          <label>Digite os caracteres da imagem <input class="verif-resposta" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
         <p class="erro" id="convite-erro"></p>
         <button type="submit" class="primario" id="convite-botao">Criar meu acesso</button>
       </form>

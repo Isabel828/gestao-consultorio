@@ -87,9 +87,10 @@ gestao-consultorio/
 │   ├── usuarios.js            # Usuários, senhas com hash, bloqueio e histórico
 │   ├── clinica.js             # Conta da clínica e convites para a equipe
 │   ├── satisfacao.js          # Confirmação de presença e pesquisa de satisfação (NPS)
+│   ├── verificacao.js         # Verificação de segurança ("não sou um robô")
 │   ├── demonstracao.js        # Dados da clínica fictícia
 │   └── estilo.css
-├── testes/                    # Testes das regras (atendimento, estoque, usuários, satisfação e clínica)
+├── testes/                    # Testes das regras (atendimento, estoque, usuários, satisfação, clínica e verificação)
 ├── docs/                      # Imagens do README
 ├── .github/workflows/ci.yml   # Integração contínua
 └── package.json
@@ -239,7 +240,8 @@ npm test
 | Alertas de estoque | Abaixo do mínimo, em falta, lote vencendo em até 30 dias e lote vencido (que vai para descarte com motivo) |
 | Custo de material | Quantidade por sessão × custo médio das compras de cada produto |
 | Senha | Pelo menos 8 caracteres, com letras e números; guardada como hash PBKDF2 com sal próprio |
-| Login | Usuário desativado não entra; depois de 5 senhas erradas, o login fica bloqueado por 60 segundos |
+| Login | Usuário desativado não entra; a partir da 2ª senha errada aparece a verificação de segurança; depois de 5 erros, o login fica bloqueado por 60 segundos |
+| Verificação de segurança | 5 caracteres desenhados com ruído, sem letras e números parecidos; sempre pedida ao criar conta e ao entrar com convite; cada imagem vale para uma tentativa |
 | Usuários | A clínica sempre mantém uma gestora ativa, e ninguém desativa o próprio acesso |
 | Conta da clínica | Quem cria vira a primeira gestora; o e-mail não pode existir em nenhuma outra clínica do navegador |
 | Convite | Código de 8 caracteres sem letras ou números parecidos (0/O, 1/I/L), uso único, válido por 7 dias, pode ser cancelado |
@@ -311,6 +313,7 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 | Login sem servidor, mas com hash de senha | Mantém a demonstração gratuita no GitHub Pages sem guardar nenhuma senha em texto; o limite fica explicado em Limitações |
 | Baixa de estoque no atendimento realizado | O material sai do estoque quando é usado, sem digitação extra, e fica ligado à paciente e ao lote |
 | Uma chave de armazenamento por clínica | Várias clínicas podem ser testadas no mesmo navegador sem misturar dados, e a demonstração continua disponível |
+| Verificação desenhada no próprio sistema | Funciona sem chave de serviço externo na demonstração; em produção, o mesmo lugar recebe reCAPTCHA, hCaptcha ou Turnstile com conferência no servidor |
 | Convite em vez de autocadastro da secretária | Ninguém de fora entra na clínica; a gestora decide o perfil e o código expira |
 | Confirmação registrada pela secretária | O link `wa.me` não recebe respostas; quem lê a resposta no WhatsApp registra no sistema |
 | Comparar faltas de confirmados e não confirmados | Mostra, com os dados da própria clínica, se vale a pena insistir no lembrete |
@@ -335,8 +338,9 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 | Usuários e senhas | `node --test testes/usuarios.test.mjs` | 7 testes, 7 aprovados |
 | Confirmação e satisfação | `node --test testes/satisfacao.test.mjs` | 8 testes, 8 aprovados |
 | Conta da clínica e convites | `node --test testes/clinica.test.mjs` | 4 testes, 4 aprovados |
+| Verificação de segurança | `node --test testes/verificacao.test.mjs` | 3 testes, 3 aprovados |
 
-Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, o histórico de retornos (compareceu, faltou, agendado, não voltou), o comparecimento mensal, a classificação de fidelizados, ativos e inativos, a exportação em CSV e a coerência dos dados de demonstração. No estoque: entrada e lote repetido, validação, baixa pelo lote que vence primeiro sem usar lote vencido, recusa quando falta material, alertas, ajuste, custo médio e a coerência entre o saldo de cada lote e as suas movimentações. Nos usuários: hash com sal, login com senha certa e errada, usuário desativado, troca de senha, validação do cadastro, bloqueio por tentativas e a regra de sempre haver uma gestora ativa. Na satisfação: situação da confirmação, faltas de confirmados e não confirmados, resumo do dia, remarcação com conflito de horário, cálculo e zonas do NPS, registro da nota (inteira, de 0 a 10, uma por atendimento), pesquisas pendentes, texto da mensagem e coerência das pesquisas da demonstração. Na clínica: validação da conta, clínica nova vazia com a gestora, formato do código e convite de uso único, com validade e cancelamento.
+Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, o histórico de retornos (compareceu, faltou, agendado, não voltou), o comparecimento mensal, a classificação de fidelizados, ativos e inativos, a exportação em CSV e a coerência dos dados de demonstração. No estoque: entrada e lote repetido, validação, baixa pelo lote que vence primeiro sem usar lote vencido, recusa quando falta material, alertas, ajuste, custo médio e a coerência entre o saldo de cada lote e as suas movimentações. Nos usuários: hash com sal, login com senha certa e errada, usuário desativado, troca de senha, validação do cadastro, bloqueio por tentativas e a regra de sempre haver uma gestora ativa. Na satisfação: situação da confirmação, faltas de confirmados e não confirmados, resumo do dia, remarcação com conflito de horário, cálculo e zonas do NPS, registro da nota (inteira, de 0 a 10, uma por atendimento), pesquisas pendentes, texto da mensagem e coerência das pesquisas da demonstração. Na clínica: validação da conta, clínica nova vazia com a gestora, formato do código e convite de uso único, com validade e cancelamento. Na verificação: caracteres permitidos, conferência sem diferenciar maiúsculas e momento em que o login passa a pedir a verificação.
 
 ### Limitações e próximos passos
 
@@ -344,6 +348,7 @@ Os testes verificam os perfis de acesso, as datas, a normalização e validaçã
 
 - Os dados ficam no navegador de um único computador; não há sincronização entre usuários.
 - O login organiza os acessos, mas não protege os dados de verdade: tudo fica no navegador, e quem tem acesso ao computador consegue ler o armazenamento local. As senhas estão protegidas por hash, mas, em produção, o login, as permissões e os dados precisam ficar em um servidor.
+- A verificação de segurança é conferida no navegador: barra envios automáticos simples, mas não substitui um serviço de CAPTCHA validado no servidor. Também não tem versão em áudio para pessoas com deficiência visual.
 - O estoque considera um único local de armazenamento e não controla frascos abertos parcialmente (por exemplo, unidades de toxina divididas entre pacientes).
 - O envio pelo WhatsApp depende de a secretária confirmar cada mensagem.
 
