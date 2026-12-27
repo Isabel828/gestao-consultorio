@@ -171,6 +171,21 @@ O sistema mostra a mensagem para a secretária conferir, com as opções de copi
 | Cobrança | "Consta um saldo em aberto de R$ 400,00 referente ao seu tratamento. Se preferir, podemos enviar a chave Pix." |
 | Convite (inativos) | "Faz um tempo que você não vem nos visitar. Que tal agendar uma avaliação para acompanharmos os resultados do seu tratamento?" |
 
+As mensagens de orçamento e de lembrete foram enviadas de verdade (veja a seção seguinte). As de retorno, cobrança e convite aparecem abaixo no layout do WhatsApp, montadas com o texto exato que o sistema gera e com pacientes fictícios; essas três não foram enviadas.
+
+<table>
+  <tr>
+    <td><img src="docs/whatsapp_retorno.png" alt="Simulação da mensagem de retorno no layout do WhatsApp" width="270"></td>
+    <td><img src="docs/whatsapp_cobranca.png" alt="Simulação da mensagem de cobrança no layout do WhatsApp" width="270"></td>
+    <td><img src="docs/whatsapp_convite.png" alt="Simulação do convite para paciente inativo no layout do WhatsApp" width="270"></td>
+  </tr>
+  <tr>
+    <td align="center">Retorno (simulação)</td>
+    <td align="center">Cobrança (simulação)</td>
+    <td align="center">Convite para inativos (simulação)</td>
+  </tr>
+</table>
+
 ### Teste real do envio
 
 Paciente cadastrado com um número de celular real, orçamento com três procedimentos criado no sistema e enviado pelo botão "Salvar e enviar no WhatsApp", e lembrete de consulta enviado pela agenda. As mensagens chegaram ao celular na formatação prevista, com negrito no nome da clínica, no total e na data do horário.
