@@ -10,7 +10,7 @@
 
 *Painel da gestora com seis meses de dados simulados de uma clínica fictícia.*
 
-Sistema para substituir planilhas soltas na rotina de um consultório. A secretária cadastra pacientes, monta orçamentos, agenda sessões, registra pagamentos e acompanha quem precisa voltar. Orçamentos, lembretes de consulta, avisos de retorno e cobranças saem prontos para o WhatsApp do paciente. A gestora acompanha o faturamento, a conversão de orçamentos, os valores a receber e os procedimentos que mais geram receita.
+Sistema para substituir planilhas soltas na rotina de um consultório. A secretária cadastra pacientes, monta orçamentos, agenda sessões, registra pagamentos e acompanha quem precisa voltar. Orçamentos, lembretes de consulta, avisos de retorno e cobranças saem prontos para o WhatsApp do paciente. A gestora acompanha o faturamento, a conversão de orçamentos, os valores a receber, os procedimentos que mais geram receita, o comparecimento aos retornos e os clientes fidelizados.
 
 **Projeto autoral · Isabel Conceição Sousa**
 
@@ -44,7 +44,8 @@ Muitos consultórios controlam pacientes, orçamentos, agenda e pagamentos em pl
 |---|---|
 | Dados espalhados em várias planilhas | Paciente, orçamento, sessões e pagamentos ligados no mesmo cadastro |
 | Digitação repetida | O orçamento aprovado gera as sessões da agenda e o controle de pagamento |
-| Pacientes que não voltam para o retorno | Lista de retornos atrasados ou próximos, com mensagem pronta e registro de contato |
+| Pacientes que não voltam para o retorno | Lista de retornos atrasados ou próximos, com mensagem pronta e registro de contato, e histórico de quantos compareceram, faltaram ou não voltaram |
+| Não saber quem são os clientes fiéis | Classificação em fidelizado, ativo e inativo, com convite pelo WhatsApp para quem não volta há mais de 90 dias |
 | Faltas nas consultas | Lembrete de horário pelo WhatsApp e taxa de faltas no painel |
 | Não saber quanto falta receber | Situação de cada orçamento (pago, parcial, pendente) e lista de saldos com mensagem de cobrança |
 | Sem indicadores para decidir | Painel com faturamento, ticket médio, conversão por origem do paciente e receita por procedimento |
@@ -102,10 +103,11 @@ node --test testes/logica.test.mjs
 |---|:---:|:---:|---|
 | Painel | | ✓ | Faturamento, ticket médio, conversão, a receber, novos pacientes, faltas, gráficos e diagnóstico em texto |
 | Agenda | ✓ | ✓ | Atendimentos dos próximos 7 dias, lembrete pelo WhatsApp e registro de realizado ou falta |
-| Pacientes | ✓ | ✓ | Cadastro com validação de celular e de duplicidade, busca e ficha com todo o histórico |
+| Pacientes | ✓ | ✓ | Cadastro com validação de celular e de duplicidade, busca e ficha com situação, orçamentos, atendimentos, faltas e pagamentos |
 | Orçamentos | ✓ | ✓ | Vários procedimentos, quantidade, desconto e validade; aprovação, recusa e envio pelo WhatsApp |
 | Financeiro | ✓ | ✓ | Pagamentos por forma, saldos a receber, cobrança pelo WhatsApp e exportação em CSV |
-| Retornos | ✓ | ✓ | Pacientes que já deveriam ter voltado, com dias de atraso e data do último contato |
+| Retornos | ✓ | ✓ | Histórico de retornos (compareceram, faltaram, não voltaram, taxa de retorno) e lista de pacientes a contatar |
+| Fidelização | | ✓ | Fidelizados, ativos e inativos, receita e gasto médio dos fidelizados, comparecimento por mês e convite para inativos |
 | Procedimentos | | ✓ | Preço e prazo de retorno de cada procedimento |
 
 <table>
@@ -119,7 +121,13 @@ node --test testes/logica.test.mjs
   </tr>
 </table>
 
-<img src="docs/retornos.png" alt="Lista de retornos atrasados com contato pelo WhatsApp" width="820">
+<img src="docs/retornos.png" alt="Histórico de retornos e lista de pacientes a contatar" width="820">
+
+*Retornos: quantos compareceram, faltaram ou não voltaram, e quem precisa ser contatado.*
+
+<img src="docs/fidelizacao.png" alt="Fidelização: clientes fidelizados, ativos e inativos e comparecimento por mês" width="820">
+
+*Fidelização: clientes fidelizados, ativos e inativos, comparecimento por mês e convite para quem não volta.*
 
 ### Modelo de dados
 
@@ -146,6 +154,10 @@ node --test testes/logica.test.mjs
 | Celular | 10 ou 11 dígitos com DDD; celular com 11 dígitos começa com 9; aceita +55 e zero na frente |
 | Paciente duplicado | Não permite dois cadastros com o mesmo telefone |
 | Agendamento | Só a partir de orçamento aprovado e sem conflito de horário |
+| Histórico de retornos | Cada retorno vencido termina como compareceu (novo atendimento realizado), faltou (agendou e não veio), agendado ou não voltou |
+| Taxa de retorno | Compareceram ÷ retornos vencidos, sem contar os que já estão agendados |
+| Fidelizado | Aprovou dois ou mais tratamentos; consultas de avaliação e de retorno não contam |
+| Ativo e inativo | Ativo: atendimento realizado nos últimos 90 dias; inativo: já foi atendido, mas não volta há mais de 90 dias |
 
 ### Mensagens pelo WhatsApp
 
@@ -157,10 +169,11 @@ O sistema mostra a mensagem para a secretária conferir, com as opções de copi
 | Lembrete | "Lembrete da Clínica Modelo: seu horário de peeling químico é em 28/12/2026 às 14:00. Por favor, confirme sua presença." |
 | Retorno | "Está na hora do seu retorno (preenchimento labial). Quer que a gente agende um horário para você?" |
 | Cobrança | "Consta um saldo em aberto de R$ 400,00 referente ao seu tratamento. Se preferir, podemos enviar a chave Pix." |
+| Convite (inativos) | "Faz um tempo que você não vem nos visitar. Que tal agendar uma avaliação para acompanharmos os resultados do seu tratamento?" |
 
 ### Teste real do envio
 
-Paciente cadastrado com um número de celular real, orçamento com três procedimentos criado no sistema e enviado pelo botão "Salvar e enviar no WhatsApp". A mensagem chegou ao celular com os itens, o total e a validade, na formatação prevista.
+Paciente cadastrado com um número de celular real, orçamento com três procedimentos criado no sistema e enviado pelo botão "Salvar e enviar no WhatsApp", e lembrete de consulta enviado pela agenda. As mensagens chegaram ao celular na formatação prevista, com negrito no nome da clínica, no total e na data do horário.
 
 <table>
   <tr>
@@ -172,6 +185,10 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
     <td align="center">Mensagem recebida no WhatsApp</td>
   </tr>
 </table>
+
+<img src="docs/whatsapp_lembrete.png" alt="Lembrete de consulta recebido no WhatsApp" width="560">
+
+*Lembrete de consulta recebido no WhatsApp.*
 
 **Problema encontrado no teste:** na primeira versão, os itens começavam com "-", e o WhatsApp os transformou em lista recuada, deixando a mensagem desalinhada. Os itens passaram a ser linhas simples, com linhas em branco entre os blocos e negrito no nome da clínica e no total; um teste garante que nenhuma linha comece com "-", "*" ou "•".
 
@@ -192,9 +209,9 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 
 | Conjunto | Comando | Resultado |
 |---|---|---|
-| Regras de negócio | `node --test testes/logica.test.mjs` | 11 testes, 11 aprovados |
+| Regras de negócio | `node --test testes/logica.test.mjs` | 15 testes, 15 aprovados |
 
-Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, a exportação em CSV e a coerência dos dados de demonstração.
+Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, o histórico de retornos (compareceu, faltou, agendado, não voltou), o comparecimento mensal, a classificação de fidelizados, ativos e inativos, a exportação em CSV e a coerência dos dados de demonstração.
 
 ### Limitações e próximos passos
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  conversaoPorOrigem, diagnostico, diferencaDias, faturamentoPorMes, formatarData, formatarTelefone, gerarDemonstracao,
+  comparecimentoPorMes, conversaoPorOrigem, diagnostico, historicoRetornos, mensagemReativacao, perfilPacientes, resumoFidelizacao, diferencaDias, faturamentoPorMes, formatarData, formatarTelefone, gerarDemonstracao,
   indicadores, linkWhatsApp, mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone,
   orcamentoVencido, paraCSV, pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento,
   somarDias, telefoneDuplicado, telefoneValido, totalOrcamento, validarPaciente, valorPago,
@@ -46,6 +46,7 @@ test("perfis de acesso", () => {
   assert.ok(!pode("SECRETARIA", "painel"));
   assert.ok(!pode("SECRETARIA", "procedimentos"));
   assert.ok(pode("SECRETARIA", "retornos"));
+  assert.ok(pode("GESTOR", "fidelizacao") && !pode("SECRETARIA", "fidelizacao"));
   assert.ok(!pode("VISITANTE", "agenda"));
 });
 
@@ -189,4 +190,58 @@ test("dados de demonstração coerentes", () => {
   assert.ok(tudo.conversao > 40 && tudo.conversao < 90);
   assert.ok(retornosPendentes(d, hoje).length > 0);
   assert.deepEqual(gerarDemonstracao(hoje), d);   // Reprodutível
+});
+
+test("histórico de retornos", () => {
+  const d = base();
+  // Toxina (05/11, retorno em 20/11): a limpeza de 20/11 conta como comparecimento
+  // Limpeza (20/11, retorno em 20/12): sem novo atendimento, não voltou
+  let h = historicoRetornos(d, "2026-11-01", "2026-12-31", "2026-12-26");
+  assert.deepEqual([h.previstos, h.compareceram, h.faltaram, h.agendados, h.naoVoltaram], [2, 1, 0, 0, 1]);
+  assert.equal(h.taxaRetorno, 50);
+  d.atendimentos.push({ id: 4, orcamentoId: 1, pacienteId: 1, procedimentoId: 2, data: "2026-12-21", hora: "09:00", status: "FALTOU" });
+  h = historicoRetornos(d, "2026-11-01", "2026-12-31", "2026-12-26");
+  assert.equal(h.faltaram, 1);
+  d.atendimentos.push({ id: 5, orcamentoId: 1, pacienteId: 1, procedimentoId: 2, data: "2026-12-29", hora: "09:00", status: "AGENDADO" });
+  h = historicoRetornos(d, "2026-11-01", "2026-12-31", "2026-12-26");
+  assert.equal(h.agendados, 1);
+  assert.equal(h.taxaRetorno, 100);   // Agendados ainda não entram na taxa
+  // Retornos previstos depois de hoje não entram
+  assert.equal(historicoRetornos(base(), "2026-11-01", "2026-12-31", "2026-12-10").previstos, 1);
+});
+
+test("comparecimento por mês", () => {
+  const meses = comparecimentoPorMes(base().atendimentos, "2026-12-26", 2);
+  assert.deepEqual(meses[0], { mes: "2026-11", realizados: 2, faltas: 1, taxaFaltas: 33.3 });
+  assert.deepEqual(meses[1], { mes: "2026-12", realizados: 0, faltas: 0, taxaFaltas: 0 });
+});
+
+test("perfil e fidelização dos pacientes", () => {
+  const d = base();
+  let perfis = perfilPacientes(d, "2026-12-26");
+  const ana = perfis.find((p) => p.paciente.id === 1);
+  assert.deepEqual([ana.visitas, ana.faltas, ana.tratamentos, ana.totalPago, ana.ultimaVisita, ana.segmento], [2, 1, 1, 1200, "2026-11-20", "ATIVO"]);
+  assert.equal(perfis.find((p) => p.paciente.id === 2).segmento, "SEM_ATENDIMENTO");
+  assert.equal(perfilPacientes(d, "2027-03-30").find((p) => p.paciente.id === 1).segmento, "INATIVO");
+  // Segundo tratamento aprovado: paciente fidelizado
+  d.orcamentos.push({ id: 4, pacienteId: 1, data: "2026-12-10", itens: [{ procedimentoId: 4, preco: 1200, quantidade: 1 }], desconto: 0, status: "APROVADO", validadeDias: 15 });
+  perfis = perfilPacientes(d, "2026-12-26");
+  assert.equal(perfis.find((p) => p.paciente.id === 1).segmento, "FIDELIZADO");
+  // Consulta de avaliação aprovada não conta como tratamento
+  d.procedimentos = [...d.procedimentos, { id: 9, nome: "Consulta de avaliação", preco: 150, retornoDias: 0 }];
+  const r = resumoFidelizacao(perfis);
+  assert.equal(r.contagem.FIDELIZADO, 1);
+  assert.equal(r.taxaFidelizacao, 100);
+  assert.equal(r.participacaoReceita, 100);
+  assert.ok(mensagemReativacao(d.clinica, d.pacientes[0]).includes("Faz um tempo que você não vem"));
+});
+
+test("demonstração tem clientes fidelizados, inativos e faltas em retornos", () => {
+  const hoje = "2026-12-26";
+  const d = gerarDemonstracao(hoje);
+  const r = resumoFidelizacao(perfilPacientes(d, hoje));
+  assert.ok(r.contagem.FIDELIZADO >= 3 && r.contagem.INATIVO >= 3);
+  assert.ok(r.ticketFieis > r.ticketDemais);
+  const h = historicoRetornos(d, somarDias(hoje, -179), hoje, hoje);
+  assert.ok(h.compareceram > 0 && h.naoVoltaram > 0);
 });
