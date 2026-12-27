@@ -2,5 +2,5 @@
   "name": "gestao-consultorio",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test testes/logica.test.mjs" }
+  "scripts": { "test": "node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.mjs" }
 }
