@@ -1,18 +1,18 @@
 ## Gestão do Consultório
 
-**Sistema web de gestão para consultórios e clínicas: pacientes, orçamentos, agenda, pagamentos, retornos, estoque com controle de lote e indicadores, com login por perfil e mensagens pelo WhatsApp**
+**Sistema web de gestão para consultórios e clínicas: agenda com confirmação de presença, pacientes, orçamentos, pagamentos, retornos, pesquisa de satisfação (NPS), estoque por lote e indicadores, com conta da clínica, convites para a equipe e mensagens pelo WhatsApp**
 
 `JavaScript (módulos ES)` · `HTML e CSS` · `SVG` · `node:test` · `GitHub Pages`
 
 [Demonstração online](https://isabel828.github.io/gestao-consultorio/) · [Funcionalidades](#funcionalidades) · [Regras de negócio](#regras-de-negócio) · [Testes](#testes-automatizados)
 
-<img src="docs/painel.png" alt="Painel da gestora com faturamento, conversão, valores a receber e diagnóstico" width="820">
+<img src="docs/painel.png" alt="Painel da gestora com faturamento, atendimentos de hoje, pendências e leitura do período" width="820">
 
-*Painel da gestora com seis meses de dados simulados de uma clínica fictícia, incluindo os alertas de estoque.*
+*Painel da gestora: números do período, faturamento mensal, atendimentos de hoje com a confirmação, o que precisa de atenção e a leitura do período em texto. Seis meses de dados simulados de uma clínica fictícia.*
 
-Sistema para substituir planilhas soltas na rotina de um consultório. Cada pessoa entra com o próprio e-mail e senha. A secretária cadastra pacientes, monta orçamentos, agenda sessões, registra pagamentos e acompanha quem precisa voltar. Orçamentos, lembretes de consulta, avisos de retorno e cobranças saem prontos para o WhatsApp do paciente. A gestora acompanha o faturamento, a conversão de orçamentos, os valores a receber, os procedimentos que mais geram receita, o comparecimento aos retornos e os clientes fidelizados, controla o estoque de produtos por lote e validade e administra os usuários.
+Sistema para substituir planilhas soltas na rotina de um consultório. A gestora cria a conta da clínica e convida a secretária por um código; cada pessoa entra com o próprio e-mail e senha. A secretária cadastra pacientes, monta orçamentos, agenda sessões, envia lembretes e registra quem confirmou, registra pagamentos, acompanha quem precisa voltar e envia a pesquisa de satisfação depois do atendimento. Orçamentos, lembretes de consulta, avisos de retorno, cobranças e pesquisas saem prontos para o WhatsApp do paciente. A gestora acompanha o faturamento, a conversão de orçamentos, os valores a receber, os procedimentos que mais geram receita, o comparecimento aos retornos e os clientes fidelizados, controla o estoque de produtos por lote e validade e administra os usuários.
 
-**Acessos da demonstração:** gestora `gestora@clinicamodelo.com` (senha `gestora2026`) e secretária `secretaria@clinicamodelo.com` (senha `secretaria2026`). Os dois acessos também aparecem na tela de login.
+**Acessos da demonstração:** gestora `gestora@clinicamodelo.com` (senha `gestora2026`) e secretária `secretaria@clinicamodelo.com` (senha `secretaria2026`). Os dois acessos também aparecem na tela de login. Para testar a entrada de uma nova secretária, use "Recebi um convite" com o código `7KQM-4TXA`; para começar do zero, use "Criar conta da clínica".
 
 **Projeto autoral · Isabel Conceição Sousa**
 
@@ -48,7 +48,9 @@ Muitos consultórios controlam pacientes, orçamentos, agenda e pagamentos em pl
 | Digitação repetida | O orçamento aprovado gera as sessões da agenda e o controle de pagamento |
 | Pacientes que não voltam para o retorno | Lista de retornos atrasados ou próximos, com mensagem pronta e registro de contato, e histórico de quantos compareceram, faltaram ou não voltaram |
 | Não saber quem são os clientes fiéis | Classificação em fidelizado, ativo e inativo, com convite pelo WhatsApp para quem não volta há mais de 90 dias |
-| Faltas nas consultas | Lembrete de horário pelo WhatsApp e taxa de faltas no painel |
+| Faltas nas consultas | Lembrete pelo WhatsApp, registro de quem confirmou, remarcação e comparação de faltas entre quem confirmou e quem não confirmou |
+| Não saber se os pacientes estão satisfeitos | Pesquisa de 0 a 10 pelo WhatsApp depois do atendimento, NPS por mês e por procedimento, comentários e contato com quem deu nota baixa |
+| Começar a usar sem depender de ninguém | Conta da clínica criada na tela de login, primeiros passos no painel e convite com código para a secretária |
 | Não saber quanto falta receber | Situação de cada orçamento (pago, parcial, pendente) e lista de saldos com mensagem de cobrança |
 | Sem indicadores para decidir | Painel com faturamento, ticket médio, conversão por origem do paciente e receita por procedimento |
 | Acesso igual para todos | Login com e-mail e senha; a secretária não vê indicadores, estoque, preços nem usuários |
@@ -83,9 +85,11 @@ gestao-consultorio/
 │   ├── logica.js              # Regras de atendimento, indicadores e mensagens
 │   ├── estoque.js             # Lotes, validade, baixa nos atendimentos e rastreabilidade
 │   ├── usuarios.js            # Usuários, senhas com hash, bloqueio e histórico
+│   ├── clinica.js             # Conta da clínica e convites para a equipe
+│   ├── satisfacao.js          # Confirmação de presença e pesquisa de satisfação (NPS)
 │   ├── demonstracao.js        # Dados da clínica fictícia
 │   └── estilo.css
-├── testes/                    # Testes das regras (atendimento, estoque e usuários)
+├── testes/                    # Testes das regras (atendimento, estoque, usuários, satisfação e clínica)
 ├── docs/                      # Imagens do README
 ├── .github/workflows/ci.yml   # Integração contínua
 └── package.json
@@ -104,42 +108,64 @@ python -m http.server 8000 --bind 127.0.0.1
 Abra `http://127.0.0.1:8000` e entre com um dos acessos de demonstração. O login usa a Web Crypto do navegador, que só funciona em `https` ou em `127.0.0.1`/`localhost`; abrir o arquivo direto (`file://`) não funciona. Os testes rodam com Node.js 20 ou superior:
 
 ```
-node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.mjs
+npm test
 ```
 
 ### Funcionalidades
 
 | Área | Secretária | Gestora | O que faz |
 |---|:---:|:---:|---|
-| Painel | | ✓ | Faturamento, ticket médio, conversão, a receber, novos pacientes, faltas, gráficos e diagnóstico em texto |
-| Agenda | ✓ | ✓ | Atendimentos dos próximos 7 dias, lembrete pelo WhatsApp e registro de realizado (com baixa dos materiais) ou falta |
+| Painel | | ✓ | Números do período, faturamento mensal com média, melhor mês e formas de pagamento, atendimentos de hoje com a confirmação, pendências, primeiros passos para clínica nova e leitura do período em texto |
+| Agenda | ✓ | ✓ | Atendimentos dos próximos 7 dias, lembrete pelo WhatsApp, confirmação de presença, remarcação e registro de realizado (com baixa dos materiais) ou falta |
 | Pacientes | ✓ | ✓ | Cadastro com validação de celular e de duplicidade, busca e ficha com situação, orçamentos, atendimentos, faltas, pagamentos e produtos aplicados (com lote) |
 | Orçamentos | ✓ | ✓ | Vários procedimentos, quantidade, desconto e validade; aprovação, recusa e envio pelo WhatsApp |
 | Financeiro | ✓ | ✓ | Pagamentos por forma, saldos a receber, cobrança pelo WhatsApp e exportação em CSV |
 | Retornos | ✓ | ✓ | Histórico de retornos (compareceram, faltaram, não voltaram, taxa de retorno) e lista de pacientes a contatar |
+| Satisfação | ✓ | ✓ | Pesquisas para enviar, registro da nota de 0 a 10, NPS, promotores, neutros e detratores, NPS por mês, nota por procedimento e comentários |
 | Fidelização | | ✓ | Fidelizados, ativos e inativos, receita e gasto médio dos fidelizados, comparecimento por mês e convite para inativos |
 | Estoque | | ✓ | Produtos, entradas por lote, validade, mínimo, alertas, ajuste de inventário, descarte de vencidos, movimentações e pacientes que receberam cada lote |
 | Procedimentos | | ✓ | Preço, prazo de retorno, materiais por sessão, custo de material e margem |
-| Usuários | | ✓ | Cadastro, perfil, desativação, redefinição de senha e histórico de ações |
+| Usuários | | ✓ | Convites com código, cadastro direto, perfil, desativação, redefinição de senha e histórico de ações |
 
 <table>
   <tr>
-    <td><img src="docs/agenda.png" alt="Agenda da semana com lembretes pelo WhatsApp" width="400"></td>
+    <td><img src="docs/agenda.png" alt="Agenda da semana com lembrete, confirmação e remarcação" width="400"></td>
     <td><img src="docs/orcamento_whatsapp.png" alt="Mensagem de orçamento pronta para o WhatsApp" width="400"></td>
   </tr>
   <tr>
-    <td align="center">Agenda com lembrete de horário</td>
+    <td align="center">Agenda com confirmação de presença</td>
     <td align="center">Orçamento pronto para o WhatsApp</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td><img src="docs/login.png" alt="Tela de login com os acessos de demonstração" width="400"></td>
+    <td><img src="docs/criar_conta.png" alt="Criar conta da clínica" width="260"></td>
+    <td><img src="docs/entrar_convite.png" alt="Entrar com código de convite" width="260"></td>
+    <td><img src="docs/convite_gerado.png" alt="Convite gerado pela gestora" width="300"></td>
+  </tr>
+  <tr>
+    <td align="center">Criar conta da clínica</td>
+    <td align="center">Entrar com o convite</td>
+    <td align="center">Convite gerado pela gestora</td>
+  </tr>
+</table>
+
+<img src="docs/login.png" alt="Tela de login com os acessos de demonstração" width="820">
+
+*Tela de entrada: login, criação da conta da clínica e entrada por convite.*
+
+<img src="docs/satisfacao.png" alt="Satisfação: NPS, pesquisas pendentes, NPS por mês, nota por procedimento e comentários" width="820">
+
+*Satisfação: NPS do período, pesquisas para enviar, evolução mensal, nota por procedimento e comentários; quem dá nota baixa recebe contato.*
+
+<table>
+  <tr>
+    <td><img src="docs/registrar_nota.png" alt="Registro da nota de 0 a 10" width="400"></td>
     <td><img src="docs/baixa_estoque.png" alt="Confirmação do atendimento com os lotes que saem do estoque" width="400"></td>
   </tr>
   <tr>
-    <td align="center">Login por e-mail e senha</td>
+    <td align="center">Registro da nota que a paciente respondeu</td>
     <td align="center">Atendimento realizado: materiais e lotes que saem do estoque</td>
   </tr>
 </table>
@@ -178,7 +204,9 @@ node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.
 | Paciente | nome, telefone, nascimento, origem, observações, data de cadastro | Tem orçamentos e atendimentos |
 | Procedimento | nome, preço, retorno em dias, materiais por sessão | Usado nos itens do orçamento |
 | Orçamento | paciente, data, itens (procedimento, quantidade, preço), desconto, validade, situação | Gera atendimentos e recebe pagamentos |
-| Atendimento | orçamento, paciente, procedimento, data, hora, situação | Agendado, realizado ou falta |
+| Atendimento | orçamento, paciente, procedimento, data, hora, situação, lembrete enviado em, confirmação, pesquisa enviada em | Agendado, realizado ou falta |
+| Pesquisa | atendimento, paciente, procedimento, data, nota (0 a 10), comentário, usuário | Uma por atendimento realizado |
+| Convite | código, perfil, criado por, criado em, válido até, usado por, cancelado | Vira um usuário quando é aceito |
 | Pagamento | orçamento, data, valor, forma | Vários por orçamento (parcelas) |
 | Contato | atendimento, data | Registro do aviso de retorno |
 | Produto | nome, unidade, estoque mínimo | Tem lotes; usado nos materiais do procedimento |
@@ -213,6 +241,12 @@ node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.
 | Senha | Pelo menos 8 caracteres, com letras e números; guardada como hash PBKDF2 com sal próprio |
 | Login | Usuário desativado não entra; depois de 5 senhas erradas, o login fica bloqueado por 60 segundos |
 | Usuários | A clínica sempre mantém uma gestora ativa, e ninguém desativa o próprio acesso |
+| Conta da clínica | Quem cria vira a primeira gestora; o e-mail não pode existir em nenhuma outra clínica do navegador |
+| Convite | Código de 8 caracteres sem letras ou números parecidos (0/O, 1/I/L), uso único, válido por 7 dias, pode ser cancelado |
+| Confirmação | Sem lembrete → lembrete enviado → confirmado; remarcar volta o atendimento para "sem lembrete" e não aceita horário ocupado |
+| Realizado e falta | Só podem ser marcados no dia do atendimento ou depois |
+| NPS | % de promotores (9 e 10) menos % de detratores (0 a 6); zonas: excelência (75 ou mais), qualidade (50 a 74), aperfeiçoamento (0 a 49) e crítica |
+| Pesquisa | Uma nota por atendimento, número inteiro de 0 a 10; a lista de pendentes mostra os realizados dos últimos 7 dias sem nota |
 
 ### Mensagens pelo WhatsApp
 
@@ -224,20 +258,27 @@ O sistema mostra a mensagem para a secretária conferir, com as opções de copi
 | Lembrete | "Lembrete da Clínica Modelo: seu horário de peeling químico é em 28/12/2026 às 14:00. Por favor, confirme sua presença." |
 | Retorno | "Está na hora do seu retorno (preenchimento labial). Quer que a gente agende um horário para você?" |
 | Cobrança | "Consta um saldo em aberto de R$ 400,00 referente ao seu tratamento. Se preferir, podemos enviar a chave Pix." |
+| Pesquisa de satisfação | "De *0 a 10*, quanto você recomendaria a nossa clínica para uma amiga ou alguém da família?" |
 | Convite (inativos) | "Faz um tempo que você não vem nos visitar. Que tal agendar uma avaliação para acompanharmos os resultados do seu tratamento?" |
 
-As mensagens de orçamento e de lembrete foram enviadas de verdade (veja a seção seguinte). As de retorno, cobrança e convite aparecem abaixo no layout do WhatsApp, montadas com o texto exato que o sistema gera e com pacientes fictícios; essas três não foram enviadas.
+As mensagens de orçamento e de lembrete foram enviadas de verdade (veja a seção seguinte). As de retorno, cobrança, convite e pesquisa aparecem abaixo no layout do WhatsApp, montadas com o texto exato que o sistema gera e com pacientes fictícios; essas quatro não foram enviadas.
 
 <table>
   <tr>
-    <td><img src="docs/whatsapp_retorno.png" alt="Simulação da mensagem de retorno no layout do WhatsApp" width="270"></td>
-    <td><img src="docs/whatsapp_cobranca.png" alt="Simulação da mensagem de cobrança no layout do WhatsApp" width="270"></td>
-    <td><img src="docs/whatsapp_convite.png" alt="Simulação do convite para paciente inativo no layout do WhatsApp" width="270"></td>
+    <td><img src="docs/whatsapp_retorno.png" alt="Simulação da mensagem de retorno no layout do WhatsApp" width="400"></td>
+    <td><img src="docs/whatsapp_cobranca.png" alt="Simulação da mensagem de cobrança no layout do WhatsApp" width="400"></td>
   </tr>
   <tr>
     <td align="center">Retorno (simulação)</td>
     <td align="center">Cobrança (simulação)</td>
+  </tr>
+  <tr>
+    <td><img src="docs/whatsapp_convite.png" alt="Simulação do convite para paciente inativo no layout do WhatsApp" width="400"></td>
+    <td><img src="docs/whatsapp_pesquisa.png" alt="Simulação da pesquisa de satisfação no layout do WhatsApp" width="400"></td>
+  </tr>
+  <tr>
     <td align="center">Convite para inativos (simulação)</td>
+    <td align="center">Pesquisa de satisfação (simulação)</td>
   </tr>
 </table>
 
@@ -269,6 +310,11 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 | Visual sóbrio com menu lateral | Telas parecidas com as de sistemas que clínicas já usam: menu agrupado por função (atendimento e gestão), uma cor principal, números alinhados e o indicador mais importante em destaque |
 | Login sem servidor, mas com hash de senha | Mantém a demonstração gratuita no GitHub Pages sem guardar nenhuma senha em texto; o limite fica explicado em Limitações |
 | Baixa de estoque no atendimento realizado | O material sai do estoque quando é usado, sem digitação extra, e fica ligado à paciente e ao lote |
+| Uma chave de armazenamento por clínica | Várias clínicas podem ser testadas no mesmo navegador sem misturar dados, e a demonstração continua disponível |
+| Convite em vez de autocadastro da secretária | Ninguém de fora entra na clínica; a gestora decide o perfil e o código expira |
+| Confirmação registrada pela secretária | O link `wa.me` não recebe respostas; quem lê a resposta no WhatsApp registra no sistema |
+| Comparar faltas de confirmados e não confirmados | Mostra, com os dados da própria clínica, se vale a pena insistir no lembrete |
+| NPS em vez de média simples | Indicador conhecido no mercado, que separa quem indica a clínica de quem pode falar mal dela |
 | Primeiro o lote que vence antes | Evita perder produto por vencimento |
 | Atendimento não fecha sem material | Impede estoque negativo e mostra o que precisa ser comprado |
 | Aplicação estática, sem servidor | Demonstração gratuita no GitHub Pages, que qualquer pessoa pode abrir |
@@ -287,8 +333,10 @@ Paciente cadastrado com um número de celular real, orçamento com três procedi
 | Regras de atendimento | `node --test testes/logica.test.mjs` | 15 testes, 15 aprovados |
 | Estoque | `node --test testes/estoque.test.mjs` | 7 testes, 7 aprovados |
 | Usuários e senhas | `node --test testes/usuarios.test.mjs` | 7 testes, 7 aprovados |
+| Confirmação e satisfação | `node --test testes/satisfacao.test.mjs` | 8 testes, 8 aprovados |
+| Conta da clínica e convites | `node --test testes/clinica.test.mjs` | 4 testes, 4 aprovados |
 
-Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, o histórico de retornos (compareceu, faltou, agendado, não voltou), o comparecimento mensal, a classificação de fidelizados, ativos e inativos, a exportação em CSV e a coerência dos dados de demonstração. No estoque: entrada e lote repetido, validação, baixa pelo lote que vence primeiro sem usar lote vencido, recusa quando falta material, alertas, ajuste, custo médio e a coerência entre o saldo de cada lote e as suas movimentações. Nos usuários: hash com sal, login com senha certa e errada, usuário desativado, troca de senha, validação do cadastro, bloqueio por tentativas e a regra de sempre haver uma gestora ativa.
+Os testes verificam os perfis de acesso, as datas, a normalização e validação de telefones, o link do WhatsApp, a validação e a duplicidade de pacientes, o total do orçamento com desconto, a situação do pagamento, o vencimento de orçamentos, os textos das mensagens, os retornos pendentes (falta não conta como volta, agendamento resolve a pendência, contato registrado), os indicadores do período, o faturamento mensal, o ranking de procedimentos, a conversão por origem, o diagnóstico, o histórico de retornos (compareceu, faltou, agendado, não voltou), o comparecimento mensal, a classificação de fidelizados, ativos e inativos, a exportação em CSV e a coerência dos dados de demonstração. No estoque: entrada e lote repetido, validação, baixa pelo lote que vence primeiro sem usar lote vencido, recusa quando falta material, alertas, ajuste, custo médio e a coerência entre o saldo de cada lote e as suas movimentações. Nos usuários: hash com sal, login com senha certa e errada, usuário desativado, troca de senha, validação do cadastro, bloqueio por tentativas e a regra de sempre haver uma gestora ativa. Na satisfação: situação da confirmação, faltas de confirmados e não confirmados, resumo do dia, remarcação com conflito de horário, cálculo e zonas do NPS, registro da nota (inteira, de 0 a 10, uma por atendimento), pesquisas pendentes, texto da mensagem e coerência das pesquisas da demonstração. Na clínica: validação da conta, clínica nova vazia com a gestora, formato do código e convite de uso único, com validade e cancelamento.
 
 ### Limitações e próximos passos
 
@@ -303,7 +351,7 @@ Os testes verificam os perfis de acesso, as datas, a normalização e validaçã
 
 - Backend com banco de dados, login e permissões no servidor.
 - Pedido de compra gerado a partir dos produtos abaixo do mínimo.
-- Confirmação de presença pelo WhatsApp e pesquisa de satisfação depois do atendimento.
+- Receber as respostas de confirmação e de pesquisa automaticamente pela API oficial do WhatsApp.
 - Envio automático de lembretes pela API oficial do WhatsApp.
 - Agenda em visão semanal com arrastar e soltar.
 - Integração com emissão de recibos e notas fiscais.

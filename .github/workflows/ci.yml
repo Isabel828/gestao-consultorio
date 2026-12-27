@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - run: node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.mjs
+      - run: node --test testes/logica.test.mjs testes/estoque.test.mjs testes/usuarios.test.mjs testes/satisfacao.test.mjs testes/clinica.test.mjs
