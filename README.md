@@ -148,7 +148,7 @@ node --test testes/
 
 ### Mensagens pelo WhatsApp
 
-O sistema monta a mensagem e abre o WhatsApp com o texto pronto (`https://wa.me/55DDDNUMERO?text=...`); a secretária confere e envia. As mensagens usam a formatação do WhatsApp (`*negrito*` e linhas em branco entre os blocos) e evitam linhas começando com "-", que o aplicativo transforma em lista recuada. Pacientes da demonstração têm telefones fictícios: para eles a mensagem só é exibida na tela. Para testar o envio, cadastre um paciente com o seu próprio número.
+O sistema mostra a mensagem para a secretária conferir, com as opções de copiar o texto ou abrir o WhatsApp com ele pronto (`https://wa.me/55DDDNUMERO?text=...`). As mensagens usam a formatação do WhatsApp (`*negrito*` e linhas em branco entre os blocos) e evitam linhas começando com "-", que o aplicativo transforma em lista recuada. Pacientes da demonstração têm telefones fictícios: para eles a mensagem só é exibida na tela. Para testar o envio, cadastre um paciente com o seu próprio número.
 
 | Mensagem | Exemplo |
 |---|---|
